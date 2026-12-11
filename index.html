@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="static/icon-192.png">
+<title>抄底訊號 · 尚未觸發</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #0d1117; color: #e6edf3;
+  font-family: -apple-system, "PingFang TC", "Heiti TC", sans-serif;
+  padding: 16px 14px 120px;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 480px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.muted { color: #8b949e; font-size: 13px; line-height: 1.4; }
+.hero {
+  display: flex; gap: 14px; align-items: center;
+  background: #161b22; border: 1px solid #30363d; border-radius: 16px;
+  padding: 16px; margin: 14px 0;
+}
+.dot {
+  width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  background: #ff5252; box-shadow: 0 0 22px #ff5252;
+}
+.status { font-size: 26px; font-weight: 800; line-height: 1.2; }
+.card {
+  background: #161b22; border: 1px solid #30363d; border-radius: 14px;
+  padding: 14px; margin: 10px 0;
+}
+.card.ok { border-color: #00e676; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.t { font-size: 15px; color: #c9d1d9; }
+.badge {
+  font-size: 12px; padding: 2px 8px; border-radius: 999px;
+  background: #3d1f1f; color: #ff8a80; white-space: nowrap;
+}
+.ok .badge { background: #12321f; color: #69f0ae; }
+.big {
+  font-size: 40px; font-weight: 800; letter-spacing: -1px;
+  font-variant-numeric: tabular-nums; margin: 4px 0;
+}
+.gap { font-size: 15px; color: #ffd740; }
+.ok .gap { color: #69f0ae; }
+.chart svg { width: 100%; height: 56px; display: block; background: #0d1117; border-radius: 8px; }
+.btc .bv, .vt .bv { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.btc .bv small, .vt .bv small { display: block; color: #8b949e; font-size: 12px; }
+.btc .bv b, .vt .bv b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.btc svg, .vt svg { width: 100%; height: 72px; background: #0d1117; border-radius: 8px; }
+.bh { display: flex; justify-content: space-between; align-items: center; font-size: 16px; gap: 8px; }
+.pos { font-weight: 700; } .up { color: #69f0ae; } .dn { color: #ff8a80; }
+.dtag { font-size: 13px; padding: 2px 8px; border-radius: 8px; font-weight: 700; }
+.dtag.none { background: #21262d; color: #8b949e; }
+.dtag.div { background: #3d2f1f; color: #ffd740; }
+.dtag.strong { background: #3d1f1f; color: #ff8a80; }
+.dtag.wait { background: #1f2a3d; color: #4fc3f7; }
+.m { color: #8b949e; font-size: 12px; margin-top: 6px; line-height: 1.35; }
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: rgba(13,17,23,.94); border-top: 1px solid #30363d;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(10px);
+}
+.bar-inner { max-width: 480px; margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+  flex: 1; border: 0; border-radius: 12px; padding: 14px 12px;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  min-width: 40%;
+}
+#btnFull { background: #238636; color: #fff; }
+#btnIntra { background: #21262d; color: #e6edf3; border: 1px solid #30363d; }
+#btnInstall { background: #1f6feb; color: #fff; display: none; }
+#btnInstall.show { display: block; }
+#installTip { display: none; width: 100%; margin: 0; font-size: 12px; color: #8b949e; text-align: center; line-height: 1.4; }
+#installTip.show { display: block; }
+button:disabled { opacity: .55; cursor: wait; }
+#toast {
+  display: none; margin-top: 8px; font-size: 13px; color: #8b949e; text-align: center;
+}
+#toast.show { display: block; }
+#toast.err { color: #ff8a80; }
+#toast.ok { color: #69f0ae; }
+.hint { margin: 8px 0 0; font-size: 12px; color: #8b949e; }
+code { background: #21262d; padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📉 抄底訊號</h1>
+  <div class="muted">更新時間：2026-12-12 06:52（台北）｜美股資料日 2026-12-11</div>
+  <div class="hero">
+    <div class="dot" aria-hidden="true"></div>
+    <div>
+      <div class="status">尚未觸發</div>
+      <div class="muted">美股條件 1/4　｜　寬度皆 &lt; 15% 且回撤皆在 10–20%</div>
+    </div>
+  </div>
+  <section class="card ">
+<div class="row"><span class="t">SPX 站上 20MA</span>
+<span class="badge">未達</span></div>
+<div class="big">25.2%</div>
+<div class="gap">還需下降 10.2 點</div>
+<div class="chart"><svg viewBox='0 0 340 56' preserveAspectRatio='none'><rect x='0' y='48.6' width='340' height='7.4' fill='rgba(255,82,82,.13)'/><line x1='0' x2='340' y1='48.6' y2='48.6' stroke='#ff5252' stroke-dasharray='4 4'/><polyline points='6.0,45.0 11.6,40.7 17.1,39.0 22.7,40.7 28.2,40.5 33.8,38.1 39.4,38.6 44.9,40.2 50.5,43.2 56.0,41.6 61.6,40.7 67.2,34.5 72.7,28.0 78.3,32.7 83.8,25.3 89.4,20.9 94.9,19.0 100.5,17.1 106.1,19.3 111.6,11.0 117.2,11.9 122.7,14.6 128.3,10.0 133.9,8.4 139.4,8.9 145.0,11.0 150.5,9.9 156.1,8.8 161.7,11.3 167.2,7.4 172.8,11.1 178.3,9.3 183.9,10.4 189.5,8.2 195.0,14.9 200.6,17.6 206.1,11.5 211.7,10.1 217.3,9.0 222.8,13.1 228.4,12.8 233.9,20.7 239.5,30.4 245.1,30.7 250.6,41.9 256.2,45.8 261.7,37.0 267.3,31.2 272.8,27.0 278.4,20.5 284.0,21.1 289.5,20.6 295.1,15.4 300.6,16.6 306.2,14.6 311.8,21.7 317.3,25.0 322.9,23.5 328.4,42.8 334.0,41.6' fill='none' stroke='#4fc3f7' stroke-width='2.2'/><circle cx='334.0' cy='41.6' r='4' fill='#4fc3f7'/></svg></div>
+</section><section class="card ">
+<div class="row"><span class="t">NDX 站上 20MA</span>
+<span class="badge">未達</span></div>
+<div class="big">31.7%</div>
+<div class="gap">還需下降 16.7 點</div>
+<div class="chart"><svg viewBox='0 0 340 56' preserveAspectRatio='none'><rect x='0' y='48.4' width='340' height='7.6' fill='rgba(255,82,82,.13)'/><line x1='0' x2='340' y1='48.4' y2='48.4' stroke='#ff5252' stroke-dasharray='4 4'/><polyline points='6.0,33.3 11.6,22.7 17.1,18.9 22.7,23.5 28.2,21.9 33.8,18.1 39.4,17.4 44.9,20.4 50.5,21.9 56.0,25.7 61.6,21.9 67.2,15.1 72.7,13.6 78.3,18.1 83.8,11.3 89.4,10.6 94.9,15.9 100.5,17.4 106.1,18.9 111.6,15.1 117.2,21.9 122.7,21.9 128.3,18.9 133.9,15.9 139.4,21.9 145.0,23.5 150.5,18.9 156.1,15.1 161.7,15.9 167.2,20.4 172.8,24.2 178.3,21.9 183.9,25.0 189.5,18.9 195.0,25.0 200.6,29.5 206.1,21.2 211.7,20.4 217.3,15.1 222.8,17.4 228.4,21.2 233.9,26.5 239.5,36.3 245.1,34.8 250.6,44.7 256.2,48.5 261.7,37.1 267.3,31.8 272.8,31.0 278.4,22.7 284.0,18.1 289.5,10.6 295.1,7.5 300.6,8.3 306.2,16.6 311.8,25.0 317.3,29.5 322.9,20.4 328.4,36.3 334.0,35.6' fill='none' stroke='#b388ff' stroke-width='2.2'/><circle cx='334.0' cy='35.6' r='4' fill='#b388ff'/></svg></div>
+</section><section class="card ">
+<div class="row"><span class="t">SPX 回撤</span>
+<span class="badge">未達</span></div>
+<div class="big">9.6%</div>
+<div class="gap">還需再跌 0.4%</div>
+<div class="chart"><svg viewBox='0 0 340 56' preserveAspectRatio='none'><rect x='0' y='9.7' width='340' height='18.3' fill='rgba(255,82,82,.13)'/><polyline points='6.0,42.9 11.6,45.5 17.1,45.5 22.7,44.2 28.2,44.1 33.8,45.0 39.4,43.6 44.9,43.3 50.5,42.9 56.0,43.2 61.6,44.5 67.2,45.7 72.7,46.3 78.3,45.9 83.8,45.1 89.4,46.2 94.9,46.1 100.5,46.0 106.1,44.0 111.6,44.6 117.2,42.6 122.7,43.3 128.3,43.8 133.9,44.9 139.4,42.7 145.0,41.8 150.5,43.0 156.1,44.1 161.7,44.6 167.2,44.0 172.8,40.7 178.3,39.8 183.9,40.5 189.5,43.3 195.0,35.4 200.6,36.0 206.1,40.0 211.7,39.3 217.3,41.7 222.8,41.0 228.4,40.3 233.9,36.9 239.5,35.1 245.1,34.7 250.6,31.3 256.2,25.0 261.7,32.7 267.3,31.8 272.8,31.4 278.4,34.1 284.0,35.2 289.5,36.6 295.1,36.5 300.6,36.7 306.2,34.1 311.8,32.3 317.3,33.2 322.9,33.2 328.4,28.2 334.0,28.7' fill='none' stroke='#4fc3f7' stroke-width='2.2'/><circle cx='334.0' cy='28.7' r='4' fill='#4fc3f7'/></svg></div>
+</section><section class="card ok">
+<div class="row"><span class="t">NDX 回撤</span>
+<span class="badge">達成</span></div>
+<div class="big">15.7%</div>
+<div class="gap">✅ 已在 10–20%</div>
+<div class="chart"><svg viewBox='0 0 340 56' preserveAspectRatio='none'><rect x='0' y='9.7' width='340' height='18.3' fill='rgba(255,82,82,.13)'/><polyline points='6.0,40.2 11.6,45.3 17.1,46.3 22.7,44.8 28.2,44.8 33.8,45.6 39.4,43.6 44.9,44.0 50.5,44.4 56.0,45.0 61.6,46.3 67.2,46.3 72.7,46.3 78.3,45.9 83.8,43.4 89.4,44.3 94.9,43.1 100.5,42.5 106.1,38.9 111.6,38.8 117.2,34.4 122.7,36.4 128.3,36.2 133.9,38.1 139.4,33.0 145.0,33.0 150.5,34.9 156.1,37.1 161.7,38.0 167.2,35.6 172.8,29.7 178.3,27.3 183.9,28.5 189.5,30.0 195.0,19.4 200.6,21.5 206.1,26.9 211.7,25.9 217.3,29.6 222.8,29.1 228.4,27.1 233.9,22.7 239.5,21.5 245.1,22.2 250.6,18.7 256.2,10.0 261.7,20.0 267.3,16.9 272.8,15.9 278.4,19.9 284.0,21.9 289.5,24.6 295.1,23.7 300.6,25.1 306.2,20.9 311.8,18.3 317.3,19.7 322.9,20.7 328.4,15.5 334.0,17.5' fill='none' stroke='#b388ff' stroke-width='2.2'/><circle cx='334.0' cy='17.5' r='4' fill='#b388ff'/></svg></div>
+</section>
+  <section class="card"><div class='vt'><div class='bh'><span>⚡ 台指 VIX（期交所）× 台股背離（參考）</span><span><span class='dtag none'>無背離</span></span></div>
+<div class='bv'><div><small>判定日（共同交易日）</small><b>2026-12-11</b><small>兩邊日期已對齊</small></div>
+<div><small>台指 VIX 該日收盤</small><b style='color:#ff8a80'>42.69</b><small>+5.2%</small></div>
+<div><small>台股加權該日收盤</small><b style='color:#4fc3f7'>36,814</b><small>-5.3%</small></div></div>
+<svg viewBox='0 0 1100 110' preserveAspectRatio='none'><rect x='0' y='76.9' width='1100' height='33.1' fill='rgba(255,82,82,.13)'/><line x1='0' x2='1100' y1='76.9' y2='76.9' stroke='#ff5252' stroke-dasharray='4 4'/><polyline points='6.0,73.5 24.4,75.2 42.9,79.8 61.3,75.0 79.8,80.6 98.2,72.7 116.6,73.5 135.1,74.8 153.5,70.9 172.0,70.7 190.4,77.6 208.8,75.6 227.3,75.5 245.7,70.3 264.2,74.0 282.6,74.7 301.1,71.2 319.5,72.8 337.9,70.8 356.4,75.5 374.8,64.7 393.3,81.7 411.7,67.3 430.1,72.1 448.6,78.4 467.0,70.5 485.5,75.0 503.9,78.6 522.3,72.5 540.8,69.0 559.2,73.5 577.7,64.5 596.1,75.9 614.5,67.6 633.0,65.1 651.4,77.4 669.9,78.8 688.3,76.6 706.7,71.3 725.2,77.5 743.6,58.3 762.1,73.4 780.5,78.3 798.9,70.0 817.4,71.0 835.8,70.8 854.3,102.9 872.7,7.1 891.2,77.2 909.6,77.4 928.0,82.2 946.5,76.4 964.9,74.7 983.4,76.8 1001.8,70.3 1020.2,69.9 1038.7,77.4 1057.1,75.2 1075.6,76.7 1094.0,71.4' fill='none' stroke='#ff8a80' stroke-width='2.2'/><circle cx='1094.0' cy='71.4' r='4' fill='#ff8a80'/></svg><div class='m'>判定日 2026-12-11｜台股最新 12/11｜台指 VIX 最新 12/11（TAIWAN VIX，期交所官方收盤，非美國 VIX）｜台股來源 TWSE 官方收盤｜兩邊日期已對齊｜門檻（暫定）：台股跌且台指 VIX 跌≥5%／≥8%，各自對前一官方收盤｜不影響美股條件</div></div></section>
+  <section class="card"><div class='btc'><div class='bh'><span>₿ BTC vs Vaulted Realized</span><span class='pos dn'>線下 -67.8%</span></div>
+<div class='bv'><div><small>BTC 價格</small><b style='color:#ffb74d'>$46,866</b></div><div><small>Vaulted Realized</small><b style='color:#00e676'>$145,399</b></div><div><small>Vaulted MVRV</small><b>0.322</b></div></div>
+<svg viewBox='0 0 1100 110' preserveAspectRatio='none'><polyline points='4.0,11.6 22.5,11.6 41.0,11.6 59.5,11.6 78.0,11.6 96.5,11.6 115.1,11.6 133.6,11.5 152.1,11.4 170.6,11.1 189.1,11.0 207.6,11.1 226.1,11.1 244.6,11.1 263.1,11.1 281.6,11.1 300.1,11.1 318.6,11.1 337.2,11.1 355.7,11.2 374.2,11.1 392.7,11.2 411.2,11.2 429.7,11.2 448.2,11.2 466.7,11.3 485.2,11.3 503.7,11.4 522.2,11.4 540.7,11.4 559.3,11.5 577.8,11.6 596.3,11.7 614.8,11.8 633.3,12.0 651.8,12.1 670.3,12.3 688.8,12.4 707.3,12.7 725.8,12.9 744.3,12.9 762.8,13.0 781.4,13.2 799.9,13.3 818.4,13.3 836.9,13.4 855.4,13.3 873.9,13.4 892.4,13.6 910.9,13.6 929.4,13.6 947.9,14.2 966.4,14.5 984.9,14.8 1003.5,12.4 1022.0,12.5 1040.5,12.7 1059.0,12.9 1077.5,12.2 1096.0,12.8' fill='none' stroke='#00e676' stroke-width='2'/><polyline points='4.0,65.2 22.5,66.5 41.0,66.0 59.5,66.6 78.0,66.7 96.5,66.1 115.1,66.3 133.6,65.4 152.1,64.4 170.6,66.7 189.1,66.9 207.6,67.2 226.1,67.8 244.6,67.8 263.1,67.2 281.6,66.8 300.1,69.7 318.6,70.2 337.2,70.0 355.7,69.3 374.2,70.6 392.7,70.1 411.2,67.5 429.7,71.2 448.2,71.4 466.7,71.4 485.2,72.3 503.7,71.8 522.2,73.1 540.7,72.9 559.3,75.1 577.8,77.7 596.3,81.2 614.8,80.2 633.3,80.6 651.8,80.6 670.3,82.2 688.8,83.1 707.3,85.7 725.8,84.6 744.3,83.7 762.8,83.7 781.4,84.9 799.9,84.3 818.4,84.3 836.9,84.8 855.4,85.2 873.9,84.7 892.4,85.1 910.9,85.0 929.4,85.6 947.9,90.8 966.4,97.0 984.9,99.0 1003.5,96.1 1022.0,95.3 1040.5,95.4 1059.0,92.7 1077.5,95.7 1096.0,95.7' fill='none' stroke='#ffb74d' stroke-width='2'/><circle cx='1096.0' cy='95.7' r='3.5' fill='#ffb74d'/></svg><div class='m'>資料 2026-12-11｜Checkonchain｜僅供參考，不影響美股訊號</div></div></section>
+  <p class="muted">按下下方「更新」才會重抓數據。完整更新含美股寬度，可能要 1–3 分鐘；盤中快更只刷新台股與 VIX。僅供參考，非投資建議。</p>
+  <p class="hint">手機請連與 Mac 同一 Wi‑Fi，開啟此頁服務位址（見底部提示）。外網需另開 tunnel。</p>
+</div>
+<div class="bar">
+  <div class="bar-inner">
+    <button type="button" id="btnIntra">盤中快更</button>
+    <button type="button" id="btnFull">完整更新</button>
+    <button type="button" id="btnInstall">加到主畫面</button>
+    <p id="installTip"></p>
+  </div>
+  <div id="toast"></div>
+</div>
+<script>
+(function () {
+  const toast = document.getElementById('toast');
+  const btnFull = document.getElementById('btnFull');
+  const btnIntra = document.getElementById('btnIntra');
+  function setBusy(on, msg) {
+    btnFull.disabled = on; btnIntra.disabled = on;
+    toast.className = 'show';
+    toast.textContent = msg || (on ? '更新中…' : '');
+  }
+  function showErr(m) { toast.className = 'show err'; toast.textContent = m; }
+  function showOk(m) { toast.className = 'show ok'; toast.textContent = m; }
+  async function poll(jobId) {
+    for (let i = 0; i < 180; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      const r = await fetch('/api/job?id=' + encodeURIComponent(jobId), { cache: 'no-store' });
+      if (!r.ok) throw new Error('查詢狀態失敗 HTTP ' + r.status);
+      const j = await r.json();
+      if (j.status === 'running') {
+        setBusy(true, '更新中… ' + (j.elapsed_sec || 0) + 's');
+        continue;
+      }
+      if (j.status === 'ok') {
+        showOk('完成，重新載入…');
+        setTimeout(() => location.reload(), 600);
+        return;
+      }
+      throw new Error(j.error || '更新失敗');
+    }
+    throw new Error('逾時，請稍後再試或看 Mac 上的 run.log');
+  }
+  async function start(mode) {
+    setBusy(true, mode === 'intraday' ? '盤中快更啟動…' : '完整更新啟動（可能需數分鐘）…');
+    try {
+      const r = await fetch('/api/update?mode=' + encodeURIComponent(mode), { method: 'POST' });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 409) {
+        showErr(j.error || '已有更新在跑');
+        if (j.job_id) await poll(j.job_id);
+        return;
+      }
+      if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      await poll(j.job_id);
+    } catch (e) {
+      const msg = String(e && e.message || e);
+      if (location.protocol === 'file:') {
+        showErr('這是本機檔案，無法按更新。請用手機開 http://<Mac區網IP>:8765/');
+      } else if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+        showErr('連不上更新服務。請確認 Mac 上 dip_server 有開，且手機同一 Wi‑Fi。');
+      } else {
+        showErr(msg);
+      }
+      btnFull.disabled = false; btnIntra.disabled = false;
+    }
+  }
+  btnFull.addEventListener('click', () => start('daily'));
+  btnIntra.addEventListener('click', () => start('intraday'));
+  const btnInstall = document.getElementById('btnInstall');
+  const installTip = document.getElementById('installTip');
+  if (installTip) installTip.textContent = 'Chrome 右上 ⋮ →「安裝應用程式」或「新增至主畫面」。Tunnel 網址變更後需重新新增。';
+  let deferredPrompt = null;
+  const _bip = 'before' + 'install' + 'prompt';
+  window.addEventListener(_bip, (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (btnInstall) btnInstall.classList.add('show');
+    if (installTip) installTip.classList.remove('show');
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    if (btnInstall) btnInstall.classList.remove('show');
+    if (installTip) installTip.classList.remove('show');
+  });
+  if (btnInstall) btnInstall.addEventListener('click', async () => {
+    if (!deferredPrompt) {
+      if (installTip) installTip.classList.add('show');
+      return;
+    }
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (_) {}
+    deferredPrompt = null;
+    btnInstall.classList.remove('show');
+  });
+  setTimeout(() => {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches;
+    if (!deferredPrompt && !standalone) {
+      if (installTip) installTip.classList.add('show');
+      if (btnInstall) btnInstall.classList.add('show');
+    }
+  }, 800);
+  // 啟動時若伺服器有寫入目前位址，顯示在 toast 旁
+  fetch('/api/info', { cache: 'no-store' }).then(r => r.json()).then(info => {
+    if (info && info.lan_urls && info.lan_urls.length) {
+      const el = document.querySelector('.hint');
+      if (el) el.innerHTML = '手機請開：<code>' + info.lan_urls[0] + '</code>（同一 Wi‑Fi）';
+    }
+  }).catch(() => {});
+})();
+</script>
+
+<script>
+(function(){
+  var W='https://dip-update.luke120513.workers.dev';
+  function msg(t,ok){var e=document.getElementById('toast');if(e){e.className='show '+(ok?'ok':'err');e.textContent=t;}}
+  var MAP={busy:'已有更新在進行中，請稍候',too_soon:'剛更新過，請 3 分鐘後再試'};
+  ['btnFull','btnIntra'].forEach(function(id){
+    var b=document.getElementById(id); if(!b) return;
+    var n=b.cloneNode(true); n.disabled=false;
+    if(id==='btnIntra'){ n.style.display='none'; } else { n.textContent='更新'; }
+    b.parentNode.replaceChild(n,b);
+    n.addEventListener('click',function(){
+      n.disabled=true; n.textContent='更新中…'; msg('已送出更新，約 1–2 分鐘…',true);
+      var t0=Date.now()-30000, start=Date.now();
+      function fail(t){n.disabled=false;n.textContent='更新';msg(t,false);}
+      function done(){msg('計算完成，等待網頁發佈…',true);setTimeout(function(){location.replace(location.pathname+'?t='+Date.now());},60000);}
+      function poll(){
+        if(Date.now()-start>900000) return fail('等候逾時，請稍後重新整理');
+        fetch(W+'/status',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+          var r=d.run;
+          if(r&&Date.parse(r.created_at)>=t0&&r.status==='completed'){
+            if(r.conclusion==='success') return done();
+            return fail('更新失敗（'+r.conclusion+'）');
+          }
+          if(r&&Date.parse(r.created_at)>=t0) msg('更新中…（'+(r.status==='queued'?'排隊中':'計算中')+'）',true);
+          setTimeout(poll,5000);
+        }).catch(function(){setTimeout(poll,5000);});
+      }
+      fetch(W+'/trigger',{method:'POST'}).then(function(r){return r.json();}).then(function(d){
+        if(d.ok) return setTimeout(poll,5000);
+        if(d.error==='busy'&&d.run){t0=Date.parse(d.run.created_at);msg(MAP.busy,true);return setTimeout(poll,5000);}
+        fail(MAP[d.error]||('更新失敗：'+d.error));
+      }).catch(function(){fail('無法連線到更新服務');});
+    });
+  });
+  var tip=document.getElementById('installTip');
+  if(tip) tip.textContent='Chrome 右上 ⋮ →「安裝應用程式」或「新增至主畫面」。';
+})();
+</script>
+</body>
+</html>
